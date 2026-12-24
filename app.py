@@ -1,11 +1,14 @@
+import io
 import os
 import json
 import hashlib
 import pandas as pd
 import sqlite3 as sql3
+from pathlib import Path
 from datetime import datetime, date, timedelta
-from flask import Flask, flash, render_template, request, redirect, url_for
+from flask import Flask, flash, render_template, request, redirect, url_for, send_file
 from werkzeug.utils import secure_filename
+from pypdf import PdfReader, PdfWriter
 from PyPDF2 import PdfWriter, PdfReader
 from pdf2image import convert_from_bytes, convert_from_path
 from utils import crearFolder
@@ -16,13 +19,12 @@ with open("dbs/rossy.json") as config_file:
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = config['SECRET_KEY']
-
 x = datetime.now()
 month = x.strftime("%b")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-origen_path = "/home/gabriel/Downloads/"
-DESTINY_PATH = "/home/gabriel/Documents/catalogRossy/destiny/"
+origen_path = Path.home() / "Downloads"
+DESTINY_PATH = Path.home() / "Documents" / "catalogRossy" / "destiny"
+DESTINY_PATH.mkdir(parents=True, exist_ok=True)
 
 
 @app.route("/")
@@ -55,10 +57,25 @@ def prosses_pdf():
     inFilePdf.save(filepath)
     endDir = crearFolder(DESTINY_PATH, filenamex, month)
 
+    file_type = request.form.get("fileType")  # "jpg" or "pdf"
+
     try:
-        pages = convert_from_path(filepath, 95) # file, dpi
-        for count,page in enumerate(pages):
-            page.save(endDir + "/" + filenamex[0] + "_" + str(count) + ".jpg")
+        if file_type == "jpg":
+            # Your existing JPG logic
+            pages = convert_from_path(filepath, 95)
+            for count, page in enumerate(pages):
+                page.save(endDir + "/" + filenamex[0] + "_" + str(count) + ".jpg")
+
+        else:
+            # Split PDF: one page per file
+            reader = PdfReader(filepath)
+            for count, page in enumerate(reader.pages):
+                writer = PdfWriter()
+                writer.add_page(page)
+                out_name = endDir + "/" + filenamex[0] + "_" + str(count) + ".pdf"
+                with open(out_name, "wb") as f:
+                    writer.write(f)
+
         return redirect(url_for('home'))
 
     except Exception as e:

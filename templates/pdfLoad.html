@@ -22,6 +22,17 @@
                     <label for="catalogFile" class="form-label">Revisa que sea .pdf</label>
                     <input class="form-control" type="file" name="catalogFile" accept=".pdf" required>
                 </div>
+                <div class="mb-3">
+                    <label for="catalogFile" class="form-label">Tipo de archivo que se desea .jpg o .pdf</label>
+                    <div class="form-field">
+                        <input class="radio" name="fileType" type="radio" id="pdf" value="pdf"/>
+                        <label for="pdf">.pdf</label>
+                    </div>
+                    <div class="form-field">
+                        <input class="radio" name="fileType" type="radio" id="jpg" value="jpg"/>
+                        <label for="jpg">.jpg</label>
+                    </div>
+                </div>
 
                 <div class="col-7 mx-auto">
                     <div class="d-grid gap-2">
@@ -32,6 +43,19 @@
         </div>
     </div>
 </div>
+
+<script>
+    // Just a validation check to make sure the logic flows correctly
+    const fileType = "pdf";
+
+    if (fileType === "jpg") {
+        console.log("Would convert pages to JPG images");
+    } else if (fileType === "pdf") {
+        console.log("Would split PDF into single-page PDFs");
+    } else {
+        console.log("Invalid file type");
+    }
+</script>
 
 <script src="{{ url_for ('static', filename='js/spinner.js') }}"></script>
 
